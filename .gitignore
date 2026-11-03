@@ -1,0 +1,10 @@
+# Local Netlify folder
+.netlify
+
+# 不上传到 GitHub 的内容（本地文件均保留，不删除）
+/*.mp4
+/*.jpg
+/firebase-debug.log
+/backups/
+/dist/
+/assets/video/test-optimized/

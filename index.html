@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e9e3d7">
+  <meta name="description" content="翻开一本纸雕森林，选择下一片叶子的未来。">
+  <title>下一片叶子，由你决定</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <main class="experience is-intro" id="experience">
+    <section class="story-intro" id="storyIntro" aria-labelledby="storyIntroTitle">
+      <span class="intro-leaf intro-leaf--one" aria-hidden="true"></span>
+      <span class="intro-leaf intro-leaf--two" aria-hidden="true"></span>
+      <span class="intro-leaf intro-leaf--three" aria-hidden="true"></span>
+      <div class="intro-paper">
+        <figure class="intro-art">
+          <img src="assets/三界.jpg" alt="一本翻开的纸雕绘本，左页是繁盛森林，中页是空白的光，右页是枯萎森林" draggable="false">
+        </figure>
+        <div class="intro-copy">
+          <h1 id="storyIntroTitle">下一片叶子，由你决定</h1>
+          <p class="intro-subtitle" lang="en">A LEAF'S FUTURE IS IN YOUR HANDS</p>
+          <div class="intro-body">
+            <p>一片叶子的消逝，可能只是一个微小的开始。</p>
+            <p>当森林逐渐失去生机，当自然的平衡被打破，人类又将面对怎样的未来？</p>
+            <p>这不是一个已经写好的结局，而是一次关于生态与选择的想象实验。</p>
+            <p>请观看故事，并在结尾做出你的选择。你的每一次决定，都将通向不同的未来。</p>
+          </div>
+          <p class="intro-keywords">守护 · 未知 · 失衡</p>
+          <p class="intro-note">三个可能的方向，三种关于未来的思考。</p>
+          <button class="intro-start" id="introStartButton" type="button">开始探索 <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="leaf-intro" id="leafIntro" aria-labelledby="leafIntroTitle">
+      <p class="eyebrow">A STORY BEGINS WITH A TOUCH</p>
+      <h1 class="sr-only" id="leafIntroTitle">触碰叶片，启动故事</h1>
+      <button class="cover-leaf" id="leafStartButton" type="button" aria-label="触碰纸艺叶片，开启故事">
+        <span class="cover-leaf-glow" aria-hidden="true"></span>
+        <span class="cover-leaf-shadow" aria-hidden="true"></span>
+        <span class="cover-leaf-body" aria-hidden="true">
+          <svg viewBox="0 0 300 410" focusable="false">
+            <defs>
+              <linearGradient id="leafBack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa383"/><stop offset="1" stop-color="#5d7451"/></linearGradient>
+              <linearGradient id="leafMid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3c4a2"/><stop offset="1" stop-color="#7a9168"/></linearGradient>
+              <linearGradient id="leafLeft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0e7cf"/><stop offset=".55" stop-color="#b9c8a6"/><stop offset="1" stop-color="#9bb089"/></linearGradient>
+              <linearGradient id="leafRight" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5b894"/><stop offset=".6" stop-color="#7f9770"/><stop offset="1" stop-color="#668059"/></linearGradient>
+            </defs>
+            <path class="leaf-layer leaf-layer--back" d="M156 14C246 84 292 206 150 352C14 222 56 86 156 14Z" fill="url(#leafBack)"/>
+            <path class="leaf-layer leaf-layer--mid" d="M150 22C236 90 276 204 150 350C28 210 64 92 150 22Z" fill="url(#leafMid)"/>
+            <g class="leaf-half leaf-half--left">
+              <path d="M150 34C84 96 50 196 150 342Z" fill="url(#leafLeft)"/>
+              <g class="leaf-veins" fill="none" stroke-linecap="round">
+                <path d="M150 300C122 292 98 280 78 262"/><path d="M150 252C122 242 100 226 84 206"/><path d="M150 204C126 192 108 176 98 154"/><path d="M150 156C132 144 120 128 116 108"/>
+              </g>
+            </g>
+            <g class="leaf-half leaf-half--right">
+              <path d="M150 34C216 96 250 196 150 342Z" fill="url(#leafRight)"/>
+              <g class="leaf-veins" fill="none" stroke-linecap="round">
+                <path d="M150 300C178 292 202 280 222 262"/><path d="M150 252C178 242 200 226 216 206"/><path d="M150 204C174 192 192 176 202 154"/><path d="M150 156C168 144 180 128 184 108"/>
+              </g>
+            </g>
+            <path class="leaf-midrib" d="M150 34C146 130 154 250 150 342" fill="none" stroke-linecap="round"/>
+            <path class="leaf-stem" d="M150 340C150 366 146 380 140 396" fill="none" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </button>
+      <p class="cover-hint" id="leafStartHint">触碰一片叶子，开启一段故事</p>
+    </section>
+
+    <section class="video-screen opening-screen" id="mainStage" aria-label="主线动画" hidden>
+      <div class="video-frame" id="mainFrame">
+        <video class="experience-video" id="mainVideo" playsinline preload="metadata" hidden></video>
+        <div class="video-controls controls-hidden" id="mainControls" aria-label="主线动画播放器控制">
+          <button class="player-toggle" type="button" data-player-toggle="mainVideo" aria-label="播放主线动画">播放</button>
+          <span class="player-time" data-player-current="mainVideo">00:00</span>
+          <div class="player-timeline">
+            <input class="player-progress" type="range" min="0" max="1000" value="0" step="1" data-player-progress="mainVideo" aria-label="主线动画播放进度">
+            <span class="timeline-leaf" aria-hidden="true"></span>
+          </div>
+          <span class="player-time" data-player-duration="mainVideo">--:--</span>
+          <button class="player-mute" type="button" data-player-mute="mainVideo" aria-label="开启声音">开启声音</button>
+          <input class="player-volume" type="range" min="0" max="100" value="100" step="1" data-player-volume="mainVideo" aria-label="主线动画音量">
+        </div>
+        <div class="video-placeholder" id="mainPlaceholder" role="status" aria-live="polite">
+          <p class="placeholder-kicker">OPENING FILM · MAIN</p>
+          <h2 id="mainStatusTitle">正在准备主线动画</h2>
+          <p id="mainStatusText">正在加载影像，请稍候。</p>
+          <p class="media-path" id="mainMediaPath">视频地址由视频配置提供</p>
+          <button class="flow-button" id="mainActionButton" type="button">点击播放主线动画</button>
+          <button class="media-secondary-action" id="mainSkipButton" type="button" hidden>跳过并进入三页界面</button>
+        </div>
+      </div>
+      <p class="video-caption">叶子诞生 · 森林繁盛 · 生态失衡 · 新芽出现</p>
+    </section>
+
+    <section class="transition-screen" id="transitionScreen" aria-labelledby="transitionTitle" hidden>
+      <p class="eyebrow">A NEW BEGINNING</p>
+      <h2 id="transitionTitle">如果，一切重新开始呢？</h2>
+      <button class="flow-button" id="enterBookButton" type="button">进入三页选择</button>
+    </section>
+
+    <section class="book-scene" aria-label="选择森林的未来" hidden>
+      <h2 class="book-question">如果，一切重新开始呢？</h2>
+      <div class="book-shadow" aria-hidden="true"></div>
+      <div class="open-book">
+        <div class="book-spine" aria-hidden="true"></div>
+        <button class="page page--guardian" type="button" data-future="guardian" aria-label="选择守护：走进繁盛的绿色森林">
+          <span class="scene-art">
+            <img src="assets/守护.jpg" alt="阳光照入繁盛的绿色纸雕森林" draggable="false">
+            <span class="art-grain" aria-hidden="true"></span>
+            <span class="choice-effect choice-effect--guardian" aria-hidden="true"></span>
+          </span>
+          <span class="page-caption"><span class="caption-kicker">THE FOREST WE KEEP</span><span class="caption-title">守护</span></span>
+          <span class="page-number" aria-hidden="true">01</span>
+        </button>
+
+        <button class="page page--unknown" type="button" data-future="unknown" aria-label="选择未知：开启一张空白的新页">
+          <span class="scene-art">
+            <img src="assets/未知.jpg" alt="被柔和暖光照亮的纯净空白纸页" draggable="false">
+            <span class="blank-wash" aria-hidden="true"></span>
+            <span class="choice-effect choice-effect--unknown" aria-hidden="true"></span>
+          </span>
+          <span class="page-caption"><span class="caption-kicker">A PAGE NOT YET WRITTEN</span><span class="caption-title">未知</span></span>
+          <span class="page-number" aria-hidden="true">02</span>
+        </button>
+
+        <button class="page page--imbalance" type="button" data-future="imbalance" aria-label="选择失衡：走进灰白色的枯萎森林">
+          <span class="scene-art">
+            <img src="assets/失衡.jpg" alt="灰白色、寂静的枯萎森林" draggable="false">
+            <span class="art-grain" aria-hidden="true"></span>
+            <span class="choice-effect choice-effect--imbalance" aria-hidden="true"></span>
+          </span>
+          <span class="page-caption"><span class="caption-kicker">WHEN THE BALANCE BREAKS</span><span class="caption-title">失衡</span></span>
+          <span class="page-number" aria-hidden="true">03</span>
+        </button>
+      </div>
+      <p class="book-instruction"><span class="instruction-rule" aria-hidden="true"></span>轻触一页，看看它通往怎样的未来<span class="instruction-rule" aria-hidden="true"></span></p>
+    </section>
+
+    <section class="future-view video-view" id="futureView" aria-live="polite" aria-labelledby="futureTitle" hidden>
+      <div class="video-frame ending-frame" id="endingFrame">
+        <video class="experience-video" id="endingVideo" playsinline preload="none" hidden></video>
+        <div class="video-controls controls-hidden" id="endingControls" aria-label="结局视频播放器控制" hidden>
+          <button class="player-toggle" type="button" data-player-toggle="endingVideo" aria-label="播放结局视频">播放</button>
+          <span class="player-time" data-player-current="endingVideo">00:00</span>
+          <div class="player-timeline">
+            <input class="player-progress" type="range" min="0" max="1000" value="0" step="1" data-player-progress="endingVideo" aria-label="结局视频播放进度">
+            <span class="timeline-leaf" aria-hidden="true"></span>
+          </div>
+          <span class="player-time" data-player-duration="endingVideo">--:--</span>
+          <button class="player-mute" type="button" data-player-mute="endingVideo" aria-label="开启声音">开启声音</button>
+          <input class="player-volume" type="range" min="0" max="100" value="100" step="1" data-player-volume="endingVideo" aria-label="结局视频音量">
+        </div>
+        <div class="video-placeholder" id="endingPlaceholder" role="status" aria-live="polite">
+          <p class="placeholder-kicker">ENDING FILM</p>
+          <h2 id="endingStatusTitle">正在加载影像</h2>
+          <p id="endingStatusText">正在加载影像，请稍候。</p>
+          <p class="media-path" id="endingMediaPath"></p>
+          <button class="flow-button" id="endingActionButton" type="button" hidden>重试播放</button>
+          <button class="media-secondary-action" id="endingPreviewButton" type="button" hidden>模拟结局播放结束</button>
+        </div>
+      </div>
+      <div class="future-copy">
+        <p class="eyebrow" id="futureEyebrow"></p>
+        <h2 id="futureTitle"></h2>
+        <p class="future-description" id="futureDescription"></p>
+      </div>
+      <p class="future-index" id="futureIndex" aria-hidden="true"></p>
+    </section>
+
+    <section class="completion-screen" id="completionScreen" aria-labelledby="completionTitle" aria-live="polite" hidden>
+      <p class="eyebrow">THE FOREST REMEMBERS</p>
+      <h2 id="completionTitle">这一种未来，已经写下。</h2>
+      <p class="completion-message" id="completionMessage"></p>
+      <button class="seedling-paper" id="seedlingButton" type="button" aria-label="触碰空白纸页，种下一株嫩芽">
+        <span class="seedling-prompt" id="seedlingPrompt">如果下一片叶子由你决定，你会留下什么？</span>
+        <span class="seedling-art" aria-hidden="true">
+          <span class="seedling-stem"></span>
+          <span class="seedling-leaf seedling-leaf--left"></span>
+          <span class="seedling-leaf seedling-leaf--right"></span>
+        </span>
+        <span class="seedling-result" id="seedlingResult" aria-live="polite" hidden>下一片叶子，由你决定。</span>
+      </button>
+      <div class="completion-actions">
+        <button class="return-button" id="reselectButton" type="button">重新选择</button>
+        <button class="flow-button completion-replay" id="replayButton" type="button">重新体验</button>
+      </div>
+      <p class="completion-mark" aria-hidden="true">✳</p>
+    </section>
+
+    <footer class="colophon"><span>一片叶子的选择</span><span class="colophon-mark" aria-hidden="true">✳</span><span>也是森林的回声</span></footer>
+  </main>
+</body>
+</html>
