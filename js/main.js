@@ -23,7 +23,7 @@ const futures = {
     title: "守护",
     eyebrow: "THE FOREST WE KEEP · 01",
     videoKey: "green",
-    description: "有人愿意停下脚步，森林便有了重新呼吸的时间。溪水再次清澈，花与蝶回到林间；守护不是奇迹，而是每一个选择累积的方向。"
+    description: "有人愿意停下脚步，森林便有了重新呼吸的时间。溪水再次清澈，花与蝶回到林间；守护不是一次选择的结果，而是需要持续做出的选择——这片绿色能否留下，取决于之后每一次行动。"
   },
   unknown: {
     title: "未知",
@@ -51,6 +51,10 @@ const mainControls = document.querySelector("#mainControls");
 const transitionScreen = document.querySelector("#transitionScreen");
 const enterBookButton = document.querySelector("#enterBookButton");
 const bookScene = document.querySelector(".book-scene");
+const futurePages = [...document.querySelectorAll(".page[data-future]")];
+futurePages.forEach((page) => {
+  page.dataset.defaultLabel = page.getAttribute("aria-label");
+});
 const futureView = document.querySelector("#futureView");
 const endingVideo = document.querySelector("#endingVideo");
 const endingControls = document.querySelector("#endingControls");
@@ -158,6 +162,22 @@ function resetSeedlingInteraction() {
   seedlingResult.hidden = true;
   seedlingGrown = false;
   seedlingButton.setAttribute("aria-label", "触碰空白纸页，种下一株嫩芽");
+}
+
+function markFutureVisited(key) {
+  const page = futurePages.find((item) => item.dataset.future === key);
+  if (!page) return;
+  page.classList.add("is-visited");
+  page.querySelector(".page-visited-mark").hidden = false;
+  page.setAttribute("aria-label", `${page.dataset.defaultLabel}（已看过）`);
+}
+
+function clearVisitedFutures() {
+  futurePages.forEach((page) => {
+    page.classList.remove("is-visited");
+    page.querySelector(".page-visited-mark").hidden = true;
+    page.setAttribute("aria-label", page.dataset.defaultLabel);
+  });
 }
 
 function showMediaLoading(placeholder, title, text, action, secondaryAction) {
@@ -272,8 +292,9 @@ async function finishEnding() {
   if (!selectedFuture || stageTransitioning || endingFinished) return;
   endingFinished = true;
   endingVideo.pause();
+  markFutureVisited(selectedFuture);
   const messages = {
-    guardian: "每一次守护，都让森林多一分生机。愿这片绿色，继续向远方生长。",
+    guardian: "守护不是一次选择的结果，而是持续的行动；每一次守护，都让森林多一分生机。愿这片绿色，继续向远方生长。",
     unknown: "下一片叶子，由你决定。空白的新页，等待你写下新的开始。",
     imbalance: "当生态失去平衡，沉寂成为提醒。愿改变，从下一次选择开始。"
   };
@@ -304,9 +325,11 @@ async function replayExperience() {
   window.clearTimeout(transitionTimer);
   if (stageTransitioning) return;
   selectedFuture = null;
+  clearVisitedFutures();
   resetSeedlingInteraction();
   mainStarted = false;
   mainVideo.pause();
+  mainVideo.currentTime = 0;
   const entered = await transitionToStage(leafIntro, {
     beforeShow: () => {
       resetCover();

@@ -250,6 +250,8 @@ button { font: inherit; }
   color: #fffdf3;
   text-shadow: 0 1px 8px rgba(0,0,0,.5);
 }
+.page-visited-mark { position: absolute; z-index: 5; top: 14px; right: 18px; padding: 2px 6px; border: 1px solid rgba(103, 105, 83, .4); color: #55584a; background: rgba(255, 253, 246, .88); font-size: 9px; line-height: 1.5; letter-spacing: .05em; white-space: nowrap; opacity: 0; pointer-events: none; transform: translateY(-3px); transition: opacity .2s ease, transform .2s ease; }
+.page.is-visited .page-visited-mark { opacity: 1; transform: translateY(0); }
 .page--unknown .page-caption { color: #4d4637; text-shadow: 0 1px 8px rgba(255,255,255,.95); }
 .caption-kicker { margin-bottom: 4px; font-family: "Palatino Linotype", serif; font-size: 8px; letter-spacing: .17em; }
 .caption-title { font-size: clamp(21px, 2.2vw, 29px); font-weight: 500; letter-spacing: .24em; text-indent: .24em; }
@@ -631,6 +633,7 @@ button { font: inherit; }
 
 .transition-screen { display: flex; min-height: 310px; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .transition-screen h2 { margin: 8px 0 14px; color: #45463c; font-size: clamp(28px, 4.3vw, 48px); font-weight: 400; letter-spacing: .1em; }
+.transition-note { width: min(100%, 42em); margin: 0 0 16px; color: #77766d; font-size: 12px; line-height: 1.85; letter-spacing: .1em; overflow-wrap: anywhere; }
 .transition-screen .flow-button { border-color: rgba(105, 101, 82, .52); color: #55584a; background: rgba(255, 253, 246, .42); }
 .transition-screen .flow-button:hover { color: #fffdf5; background: #59694c; }
 .stage-entering.transition-screen > .eyebrow { animation: stage-rise .55s .04s ease both; }
@@ -785,6 +788,7 @@ button { font: inherit; }
   .page::before { border-width: 7px; }
   .scene-art { top: 45%; right: 6px; left: 6px; }
   .page-caption { right: 5px; bottom: 22px; left: 5px; }
+  .page-visited-mark { top: 10px; right: 11px; padding: 1px 4px; font-size: 8px; }
   .caption-kicker { display: none; }
   .caption-title { font-size: clamp(20px, 5.4vw, 25px); letter-spacing: .14em; text-indent: .14em; }
   .page-number { right: 10px; bottom: 8px; font-size: 8px; }
