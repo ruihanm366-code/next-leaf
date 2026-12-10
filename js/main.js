@@ -8,10 +8,10 @@ const VIDEO_CONFIG = {
 };
 
 const LOCAL_VIDEO_CONFIG = {
-  main: "assets/video/main.mp4",
-  green: "assets/video/green-ending.mp4",
-  unknown: "assets/video/unknown-ending.mp4",
-  gray: "assets/video/gray-ending.mp4"
+  main: "assets/video/iphone-compatible/main.mp4",
+  green: "assets/video/iphone-compatible/green-ending.mp4",
+  unknown: "assets/video/iphone-compatible/unknown-ending.mp4",
+  gray: "assets/video/iphone-compatible/gray-ending.mp4"
 };
 
 function getVideoSource(key) {
@@ -90,6 +90,27 @@ let mainStarted = false;
 let endingStartLocked = false;
 let endingFinished = false;
 let seedlingGrown = false;
+const mediaRecoveryTimers = new WeakMap();
+
+function clearMediaRecoveryTimer(video) {
+  const timer = mediaRecoveryTimers.get(video);
+  if (timer) window.clearTimeout(timer);
+  mediaRecoveryTimers.delete(video);
+}
+
+function watchMediaStall(video, onTimeout) {
+  clearMediaRecoveryTimer(video);
+  if (video.paused || video.ended) return;
+  const playbackTime = video.currentTime;
+  const timer = window.setTimeout(() => {
+    mediaRecoveryTimers.delete(video);
+    if (video.paused || video.ended) return;
+    if (video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA || video.currentTime <= playbackTime + 0.25) {
+      onTimeout();
+    }
+  }, 15000);
+  mediaRecoveryTimers.set(video, timer);
+}
 
 function waitForAnimation(element, animationName, fallbackDuration) {
   return new Promise((resolve) => {
@@ -128,30 +149,36 @@ function resetCover() {
 }
 
 async function startStory() {
-  if (mainStarted) return;
+  if (mainStarted || stageTransitioning) return;
   mainStarted = true;
   introStartButton.disabled = true;
   mainVideo.muted = false;
-  const playRequest = mainVideo.play();
-  const entered = await transitionToStage(mainStage, {
-    beforeShow: () => experience.classList.remove("is-intro")
-  });
-  if (!entered) {
-    mainStarted = false;
-    introStartButton.disabled = false;
-    mainVideo.pause();
-    return;
-  }
+  mainVideo.hidden = false;
+  mainControls.hidden = false;
+  experience.classList.remove("is-intro");
+  showStage(mainStage);
+  let playbackStarted;
   try {
-    await playRequest;
+    playbackStarted = Promise.resolve(mainVideo.play()).then(() => true, () => false);
   } catch {
-    if (mainVideo.error) {
-      showMediaFailure(mainPlaceholder, mainStatusTitle, mainStatusText, mainActionButton, loadMainVideo, mainSkipButton, "跳过并进入三页界面", showTransition);
-    } else {
-      mainVideo.hidden = true;
-      mainControls.hidden = true;
-      showMediaPrompt(mainPlaceholder, mainStatusTitle, mainStatusText, mainActionButton, "点击播放主线动画", requestMainPlayback, mainSkipButton);
+    playbackStarted = Promise.resolve(false);
+  }
+  stageTransitioning = true;
+  experience.classList.add("is-transitioning");
+  try {
+    await animateStage(mainStage, "stage-entering");
+    if (!await playbackStarted) {
+      if (mainVideo.error) {
+        showMediaFailure(mainPlaceholder, mainStatusTitle, mainStatusText, mainActionButton, loadMainVideo, mainSkipButton, "跳过并进入三页界面", showTransition);
+      } else {
+        mainVideo.hidden = true;
+        mainControls.hidden = true;
+        showMediaPrompt(mainPlaceholder, mainStatusTitle, mainStatusText, mainActionButton, "点击播放主线动画", requestMainPlayback, mainSkipButton);
+      }
     }
+  } finally {
+    experience.classList.remove("is-transitioning");
+    stageTransitioning = false;
   }
 }
 
@@ -289,7 +316,11 @@ async function enterBook() {
 }
 
 async function finishEnding() {
-  if (!selectedFuture || stageTransitioning || endingFinished) return;
+  if (!selectedFuture || endingFinished) return;
+  if (stageTransitioning) {
+    window.setTimeout(finishEnding, 100);
+    return;
+  }
   endingFinished = true;
   endingVideo.pause();
   markFutureVisited(selectedFuture);
@@ -315,9 +346,12 @@ async function finishEnding() {
 async function returnToBook() {
   if (stageTransitioning) return;
   resetSeedlingInteraction();
+  clearMediaRecoveryTimer(endingVideo);
   endingVideo.pause();
   endingVideo.removeAttribute("src");
+  endingVideo.preload = "none";
   endingVideo.load();
+  endingPlaybackRequest = null;
   await transitionToStage(bookScene, { focusTarget: document.querySelector(".page--unknown") });
 }
 
@@ -327,6 +361,17 @@ async function replayExperience() {
   selectedFuture = null;
   clearVisitedFutures();
   resetSeedlingInteraction();
+  clearMediaRecoveryTimer(endingVideo);
+  endingVideo.pause();
+  endingVideo.removeAttribute("src");
+  endingVideo.preload = "none";
+  endingVideo.load();
+  endingVideo.hidden = true;
+  endingControls.hidden = true;
+  endingPlaceholder.hidden = false;
+  endingPlaybackRequest = null;
+  endingFinished = false;
+  endingStartLocked = false;
   mainStarted = false;
   mainVideo.pause();
   mainVideo.currentTime = 0;
@@ -346,7 +391,7 @@ function requestMainPlayback() {
   showMediaLoading(mainPlaceholder, mainStatusTitle, mainStatusText, mainActionButton, mainSkipButton);
   mainVideo.hidden = false;
   mainControls.hidden = false;
-  mainVideo.play().catch(() => {
+  Promise.resolve(mainVideo.play()).catch(() => {
     if (mainVideo.error) return;
     mainVideo.hidden = true;
     mainControls.hidden = true;
@@ -364,14 +409,10 @@ function requestMainPlayback() {
 
 function loadMainVideo() {
   showMediaLoading(mainPlaceholder, mainStatusTitle, mainStatusText, mainActionButton, mainSkipButton);
-  mainVideo.hidden = true;
-  mainControls.hidden = true;
-  mainVideo.oncanplay = () => {
-    mainVideo.oncanplay = null;
-    requestMainPlayback();
-  };
+  mainVideo.pause();
   mainVideo.src = mainVideo.dataset.videoSrc;
   mainVideo.load();
+  requestMainPlayback();
 }
 
 function startMainVideo() {
@@ -383,6 +424,7 @@ function startMainVideo() {
   mainSkipButton.hidden = true;
   mainSkipButton.onclick = showTransition;
   mainVideo.onplaying = () => {
+    clearMediaRecoveryTimer(mainVideo);
     mainVideo.hidden = false;
     mainControls.hidden = false;
     mainPlaceholder.classList.remove("is-loading");
@@ -391,9 +433,27 @@ function startMainVideo() {
   mainVideo.onwaiting = () => {
     if (!mainVideo.paused && !mainVideo.ended) {
       showMediaLoading(mainPlaceholder, mainStatusTitle, mainStatusText, mainActionButton, mainSkipButton);
+      watchMediaStall(mainVideo, () => {
+        showMediaFailure(
+          mainPlaceholder,
+          mainStatusTitle,
+          mainStatusText,
+          mainActionButton,
+          loadMainVideo,
+          mainSkipButton,
+          "跳过并进入三页界面",
+          showTransition
+        );
+      });
     }
   };
+  mainVideo.onstalled = mainVideo.onwaiting;
+  mainVideo.onsuspend = () => clearMediaRecoveryTimer(mainVideo);
+  mainVideo.oncanplay = () => clearMediaRecoveryTimer(mainVideo);
+  mainVideo.onloadeddata = () => clearMediaRecoveryTimer(mainVideo);
+  mainVideo.onpause = () => clearMediaRecoveryTimer(mainVideo);
   mainVideo.onerror = () => {
+    clearMediaRecoveryTimer(mainVideo);
     if (!mainStarted) return;
     logMediaError(mainVideo);
     mainVideo.hidden = true;
@@ -626,7 +686,6 @@ function initializeVideoControls(video, onEnded, { onPlayRequest, onPlayFailure 
 function prepareVideo(video, placeholder, title, text, path, action, videoKey, onEnded, simulateLabel) {
   const videoSource = getVideoSource(videoKey);
   video.pause();
-  video.removeAttribute("src");
   video.preload = "none";
   video.hidden = true;
   placeholder.classList.remove("is-loading");
@@ -646,15 +705,21 @@ function prepareVideo(video, placeholder, title, text, path, action, videoKey, o
   }
 
   video.dataset.videoSrc = videoSource;
-  video.muted = true;
+  video.muted = false;
   const controls = endingControls;
-  controls.classList.toggle("controls-no-audio", videoKey === "green" || videoKey === "gray");
+  controls.classList.remove("controls-no-audio");
 
   const requestPlayback = () => {
     showMediaLoading(placeholder, title, text, action, endingPreviewButton);
     video.hidden = false;
     controls.hidden = false;
-    video.play().catch(() => {
+    let playRequest;
+    try {
+      playRequest = video.play();
+    } catch {
+      playRequest = Promise.reject();
+    }
+    Promise.resolve(playRequest).catch(() => {
       if (video.error) return;
       video.hidden = true;
       controls.hidden = true;
@@ -673,20 +738,15 @@ function prepareVideo(video, placeholder, title, text, path, action, videoKey, o
   const loadVideo = () => {
     showMediaLoading(placeholder, title, text, action, endingPreviewButton);
     video.pause();
-    video.hidden = true;
-    controls.hidden = true;
-    video.removeAttribute("src");
-    video.load();
-    video.oncanplay = () => {
-      video.oncanplay = null;
-      requestPlayback();
-    };
+    video.preload = "auto";
     video.src = video.dataset.videoSrc;
     video.load();
+    requestPlayback();
   };
 
-  endingPlaybackRequest = requestPlayback;
+  endingPlaybackRequest = loadVideo;
   video.onplaying = () => {
+    clearMediaRecoveryTimer(video);
     video.hidden = false;
     controls.hidden = false;
     placeholder.classList.remove("is-loading");
@@ -695,9 +755,28 @@ function prepareVideo(video, placeholder, title, text, path, action, videoKey, o
   video.onwaiting = () => {
     if (!video.paused && !video.ended) {
       showMediaLoading(placeholder, title, text, action, endingPreviewButton);
+      watchMediaStall(video, () => {
+        showMediaFailure(
+          placeholder,
+          title,
+          text,
+          action,
+          loadVideo,
+          endingPreviewButton,
+          simulateLabel,
+          onEnded
+        );
+      });
     }
   };
+  video.onstalled = video.onwaiting;
+  video.onsuspend = () => clearMediaRecoveryTimer(video);
+  video.onloadeddata = () => clearMediaRecoveryTimer(video);
+  video.oncanplay = () => clearMediaRecoveryTimer(video);
+  video.onpause = () => clearMediaRecoveryTimer(video);
+  video.onabort = () => clearMediaRecoveryTimer(video);
   video.onerror = () => {
+    clearMediaRecoveryTimer(video);
     logMediaError(video);
     video.hidden = true;
     controls.hidden = true;
@@ -712,7 +791,7 @@ function prepareVideo(video, placeholder, title, text, path, action, videoKey, o
       onEnded
     );
   };
-  action.onclick = requestPlayback;
+  action.onclick = loadVideo;
   endingPreviewButton.onclick = onEnded;
   loadVideo();
 }
@@ -722,7 +801,6 @@ async function startEnding(key) {
   const future = futures[key];
   if (!future) return;
 
-  const startedFromBook = !bookScene.hidden;
   endingStartLocked = true;
   endingFinished = false;
   document.querySelectorAll(".page[data-future]").forEach((page) => {
@@ -736,26 +814,15 @@ async function startEnding(key) {
   futureEyebrow.textContent = future.eyebrow;
   futureDescription.textContent = future.description;
   selectedPage.setAttribute("aria-pressed", "true");
-  const feedbackAnimation = key === "guardian" ? "guardian-veins" : key === "unknown" ? "unknown-glow" : "paper-fade";
-  const feedbackDuration = key === "unknown" ? 1150 : 1050;
-  await waitForAnimation(selectedPage, feedbackAnimation, feedbackDuration);
-  if (selectedFuture !== key || !startedFromBook || bookScene.hidden) {
-    if (selectedFuture === key) {
-      document.querySelectorAll(".page[data-future]").forEach((page) => {
-        page.classList.remove("choice-feedback--guardian", "choice-feedback--unknown", "choice-feedback--imbalance");
-        page.removeAttribute("aria-disabled");
-        page.removeAttribute("aria-pressed");
-      });
-      selectedFuture = null;
-      endingStartLocked = false;
-    }
-    return;
-  }
   document.querySelectorAll(".page[data-future]").forEach((page) => {
     page.classList.remove("choice-feedback--guardian", "choice-feedback--unknown", "choice-feedback--imbalance");
     page.removeAttribute("aria-disabled");
     page.removeAttribute("aria-pressed");
   });
+  stageTransitioning = true;
+  experience.classList.add("is-transitioning");
+  showStage(futureView);
+  const stageAnimation = animateStage(futureView, "stage-entering");
   prepareVideo(
     endingVideo,
     endingPlaceholder,
@@ -768,11 +835,16 @@ async function startEnding(key) {
     "模拟结局播放结束"
   );
   endingStartLocked = false;
-  await transitionToStage(futureView);
+  try {
+    await stageAnimation;
+  } finally {
+    experience.classList.remove("is-transitioning");
+    stageTransitioning = false;
+  }
 }
 
 mainVideo.muted = true;
-endingVideo.muted = true;
+endingVideo.muted = false;
 
 initializeVideoControls(mainVideo, showTransition, {
   onPlayRequest: () => showMediaLoading(mainPlaceholder, mainStatusTitle, mainStatusText, mainActionButton, mainSkipButton),
@@ -780,9 +852,17 @@ initializeVideoControls(mainVideo, showTransition, {
 });
 initializeVideoControls(endingVideo, finishEnding, {
   onPlayRequest: () => showMediaLoading(endingPlaceholder, endingStatusTitle, endingStatusText, endingActionButton, endingPreviewButton),
-  onPlayFailure: () => {
-    if (endingPlaybackRequest) endingPlaybackRequest();
-  }
+  onPlayFailure: () => showMediaPrompt(
+    endingPlaceholder,
+    endingStatusTitle,
+    endingStatusText,
+    endingActionButton,
+    "点击重试播放",
+    () => {
+      if (endingPlaybackRequest) endingPlaybackRequest();
+    },
+    endingPreviewButton
+  )
 });
 startMainVideo();
 enterBookButton.addEventListener("click", enterBook);

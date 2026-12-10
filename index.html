@@ -73,7 +73,7 @@
 
     <section class="video-screen opening-screen" id="mainStage" aria-label="主线动画" hidden>
       <div class="video-frame" id="mainFrame">
-        <video class="experience-video" id="mainVideo" playsinline preload="metadata" hidden></video>
+        <video class="experience-video" id="mainVideo" playsinline webkit-playsinline preload="metadata" hidden></video>
         <div class="video-controls controls-hidden" id="mainControls" aria-label="主线动画播放器控制">
           <button class="player-toggle" type="button" data-player-toggle="mainVideo" aria-label="播放主线动画">播放</button>
           <span class="player-time" data-player-current="mainVideo">00:00</span>
@@ -147,7 +147,7 @@
 
     <section class="future-view video-view" id="futureView" aria-live="polite" aria-labelledby="futureTitle" hidden>
       <div class="video-frame ending-frame" id="endingFrame">
-        <video class="experience-video" id="endingVideo" playsinline preload="none" hidden></video>
+        <video class="experience-video" id="endingVideo" playsinline webkit-playsinline preload="none" hidden></video>
         <div class="video-controls controls-hidden" id="endingControls" aria-label="结局视频播放器控制" hidden>
           <button class="player-toggle" type="button" data-player-toggle="endingVideo" aria-label="播放结局视频">播放</button>
           <span class="player-time" data-player-current="endingVideo">00:00</span>
